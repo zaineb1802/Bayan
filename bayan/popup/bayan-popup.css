@@ -1,0 +1,27 @@
+.bayan-popup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #eee;
+}
+
+.bayan-popup button {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid #008080;
+  background: #008080;
+  color: #fff;
+  cursor: pointer;
+}
+
+.bayan-popup button.link {
+  border: none;
+  background: none;
+  color: #008080;
+  font-size: 0.78rem;
+  padding: 2px;
+}

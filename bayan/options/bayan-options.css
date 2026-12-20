@@ -1,0 +1,188 @@
+#bayan-settings h3 {
+  font-size: 0.95rem;
+  margin: 22px 0 8px;
+  padding-top: 14px;
+  border-top: 1px solid #eef2f2;
+  color: #1f2a2a;
+}
+
+#bayan-settings .section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.bayan-mark {
+  font-family: 'Amiri Quran', serif;
+  font-size: 1.5rem;
+  color: #008080;
+  margin-right: 4px;
+}
+
+#bayan-settings .switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#bayan-settings .switch input {
+  width: 18px;
+  height: 18px;
+  accent-color: #008080;
+}
+
+#bayan-settings .grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px 18px;
+  font-size: 0.9rem;
+}
+
+#bayan-settings label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+#bayan-settings input[type='number'] {
+  width: 64px;
+}
+
+#bayan-settings input,
+#bayan-settings select,
+#bayan-settings button,
+#bayan-settings .button-like {
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+#bayan-settings input[type='checkbox'] {
+  accent-color: #008080;
+}
+
+#bayan-settings button,
+#bayan-settings .button-like {
+  padding: 6px 12px;
+  border: 1px solid #d5dddd;
+  border-radius: 7px;
+  background: #fff;
+  cursor: pointer;
+}
+
+#bayan-settings button.primary {
+  background: #008080;
+  border-color: #008080;
+  color: #fff;
+  font-weight: 600;
+}
+
+#bayan-settings button.small {
+  padding: 3px 9px;
+  font-size: 0.8rem;
+}
+
+#bayan-settings button.danger {
+  color: #b42318;
+}
+
+#bayan-settings .row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+#bayan-settings .status-line {
+  color: #4b5757;
+  font-size: 0.85rem;
+  margin: 4px 0;
+}
+
+#bayan-settings .status-line.error {
+  color: #b42318;
+}
+
+#bayan-settings .status-line.ok {
+  color: #0b6e4f;
+}
+
+#bayan-settings .hint {
+  color: #6b7777;
+  font-size: 0.8rem;
+  margin: 6px 0 0;
+}
+
+#bayan-settings .progress {
+  height: 4px;
+  background: #eef2f2;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+#bayan-model-progress {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #008080;
+  transition: width 150ms linear;
+}
+
+.chapters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 2px 10px;
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid #eef2f2;
+  border-radius: 8px;
+  padding: 8px;
+  font-size: 0.82rem;
+}
+
+.chapters label {
+  padding: 2px 0;
+}
+
+.chapters .num {
+  color: #6b7777;
+  min-width: 2.2em;
+  text-align: right;
+}
+
+.chapters .offline {
+  color: #0b6e4f;
+  font-size: 0.7rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+#bayan-stats {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+#bayan-stats th,
+#bayan-stats td {
+  text-align: left;
+  padding: 5px 8px;
+  border-bottom: 1px solid #eef2f2;
+  white-space: nowrap;
+}
+
+#bayan-stats th {
+  color: #6b7777;
+  font-weight: 600;
+}
+
+#bayan-stats td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

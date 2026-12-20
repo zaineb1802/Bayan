@@ -3,6 +3,8 @@ const prayerAlarmPrefix = 'next_prayer:';
 const staleAlarmTolerance = 60 * 1000;
 
 importScripts('prayer-times.js');
+// Bayan (Quran recitation trainer) is self-contained; it registers its own listeners.
+importScripts('bayan/sw/bayan-sw.js');
 
 chrome.runtime.onInstalled.addListener(() => {
   chrome.alarms.create('periodic_update', { periodInMinutes: 360 });

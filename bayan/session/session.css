@@ -1,0 +1,400 @@
+:root {
+  --teal: #008080;
+  --teal-dark: #006666;
+  --teal-soft: #e6f3f3;
+  --ink: #1f2a2a;
+  --muted: #6b7777;
+  --line: #e3e8e8;
+  --good: #0b6e4f;
+  --warn: #b45309;
+  --warn-soft: #fdf1e3;
+  --bad: #b42318;
+  --quran: 'Amiri Quran', 'Traditional Arabic', 'Scheherazade New', serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: var(--ink);
+  background: #fbfcfc;
+}
+
+#app {
+  height: 100%;
+}
+
+.view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 18px 20px;
+}
+
+.view[hidden] {
+  display: none;
+}
+
+button {
+  font: inherit;
+  font-size: 0.92rem;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--teal);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+button.primary {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #fff;
+  font-weight: 600;
+}
+
+button.primary:hover {
+  background: var(--teal-dark);
+}
+
+button.quiet {
+  border-color: transparent;
+  color: var(--muted);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.actions.vertical {
+  flex-direction: column;
+  align-items: stretch;
+  margin-top: auto;
+}
+
+.actions.vertical button {
+  padding: 11px 16px;
+  font-size: 1rem;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.brand-mark {
+  font-family: var(--quran);
+  font-size: 2.1rem;
+  color: var(--teal);
+  line-height: 1.2;
+}
+
+.brand-sub {
+  color: var(--muted);
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+}
+
+.prompt-text {
+  font-size: 1.15rem;
+  line-height: 1.5;
+  margin: 28px 0;
+}
+
+.fineprint {
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-align: center;
+  margin: 12px 0 0;
+}
+
+/* ---------------------------------------------------------------- session */
+
+.session-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+#surah-name {
+  font-family: var(--quran);
+  font-weight: 400;
+  font-size: 1.7rem;
+  margin: 0;
+  line-height: 1.3;
+  color: var(--teal-dark);
+}
+
+#surah-meta {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--teal-soft);
+  color: var(--teal-dark);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.status[data-state='error'] {
+  background: #fdecea;
+  color: var(--bad);
+}
+
+.status[data-state='speaking'] {
+  background: var(--teal);
+  color: #fff;
+}
+
+.meter {
+  width: 8px;
+  height: 18px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.08);
+  display: inline-flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+#meter-fill {
+  display: block;
+  width: 100%;
+  height: 0%;
+  background: currentColor;
+  transition: height 120ms linear;
+}
+
+.progress {
+  height: 3px;
+  background: var(--line);
+  border-radius: 2px;
+  margin: 12px 0 4px;
+  overflow: hidden;
+}
+
+#progress-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--teal);
+  transition: width 200ms ease;
+}
+
+#mushaf {
+  flex: 1;
+  overflow-y: auto;
+  font-family: var(--quran);
+  font-size: 1.85rem;
+  line-height: 2.35;
+  padding: 8px 4px 16px;
+  text-align: right;
+  word-spacing: 0.08em;
+}
+
+.w {
+  border-radius: 6px;
+  padding: 0 2px;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.w.given {
+  color: #3d4a4a;
+}
+
+.w.correct {
+  color: var(--good);
+}
+
+.w.retried {
+  color: var(--good);
+  text-decoration: underline dotted var(--warn);
+  text-underline-offset: 8px;
+}
+
+.w.forgiven {
+  color: var(--good);
+  opacity: 0.75;
+}
+
+.w.revealed {
+  color: var(--warn);
+  background: var(--warn-soft);
+}
+
+.w.fresh {
+  background: var(--teal-soft);
+}
+
+.verse-end {
+  color: var(--teal);
+  font-size: 0.9em;
+  margin: 0 4px;
+}
+
+.cursor {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 2.2em;
+  height: 1.3em;
+  padding: 0 8px;
+  margin: 0 2px;
+  vertical-align: middle;
+  border-radius: 8px;
+  border: 2px dashed var(--teal);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.cursor.shake {
+  animation: shake 360ms ease, pulse 1.4s ease-in-out 360ms infinite;
+  border-color: var(--bad);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+.dot.used {
+  background: var(--bad);
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+.notice {
+  margin: 6px 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 0.85rem;
+}
+
+.notice.error {
+  background: #fdecea;
+  color: var(--bad);
+}
+
+.transcript {
+  margin: 4px 0;
+  font-family: var(--quran);
+  color: var(--muted);
+  font-size: 1rem;
+  min-height: 1.5em;
+}
+
+.transcript small {
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 0.7rem;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.session-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+.counters {
+  display: flex;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.counters b {
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------- summary */
+
+#summary-surah {
+  font-family: var(--quran);
+  font-weight: 400;
+  font-size: 1.8rem;
+  color: var(--teal-dark);
+  margin: 18px 0 8px;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 8px 0 auto;
+}
+
+.summary-grid div {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.summary-grid dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.summary-grid dd {
+  margin: 2px 0 0;
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+#summary-view .actions {
+  margin-top: 14px;
+}

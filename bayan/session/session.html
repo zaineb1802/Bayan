@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Bayan — Quran revision</title>
+  <link rel="stylesheet" href="../assets/bayan-fonts.css" />
+  <link rel="stylesheet" href="session.css" />
+</head>
+<body>
+  <main id="app">
+    <section id="prompt-view" class="view" hidden>
+      <header class="brand">
+        <span class="brand-mark" lang="ar">بيان</span>
+        <span class="brand-sub">Quran revision</span>
+      </header>
+      <p class="prompt-text">Time for a short revision. Recite a surah from memory now?</p>
+      <div class="actions vertical">
+        <button id="btn-start" class="primary" type="button">Start</button>
+        <button id="btn-later" type="button">Later</button>
+        <button id="btn-skip" class="quiet" type="button">Not today</button>
+      </div>
+      <p class="fineprint">Esc = later · closes by itself after 2 minutes</p>
+    </section>
+
+    <section id="session-view" class="view" hidden>
+      <header class="session-header">
+        <div>
+          <h1 id="surah-name" lang="ar" dir="rtl"></h1>
+          <p id="surah-meta"></p>
+        </div>
+        <div id="status" class="status" data-state="starting">
+          <span class="meter"><span id="meter-fill"></span></span>
+          <span id="status-text">Starting…</span>
+        </div>
+      </header>
+
+      <div id="progress-bar" class="progress"><span id="progress-fill"></span></div>
+
+      <article id="mushaf" lang="ar" dir="rtl" aria-live="polite"></article>
+
+      <p id="notice" class="notice" hidden></p>
+      <p id="transcript" class="transcript" dir="rtl" lang="ar" hidden></p>
+
+      <footer class="session-footer">
+        <div class="counters">
+          <span><b id="count-words">0</b> words</span>
+          <span><b id="count-mistakes">0</b> mistakes</span>
+          <span><b id="count-revealed">0</b> revealed</span>
+        </div>
+        <div class="actions">
+          <button id="btn-hint" type="button" title="Reveal the next word (H)">Hint</button>
+          <button id="btn-end" type="button" title="End the session (Esc)">End</button>
+        </div>
+      </footer>
+    </section>
+
+    <section id="summary-view" class="view" hidden>
+      <header class="brand">
+        <span class="brand-mark" lang="ar">بيان</span>
+        <span class="brand-sub" id="summary-title">Session complete</span>
+      </header>
+      <h2 id="summary-surah" lang="ar" dir="rtl"></h2>
+      <dl class="summary-grid">
+        <div><dt>Words recited</dt><dd id="sum-words"></dd></div>
+        <div><dt>Mistakes</dt><dd id="sum-mistakes"></dd></div>
+        <div><dt>Revealed</dt><dd id="sum-revealed"></dd></div>
+        <div><dt>Time</dt><dd id="sum-time"></dd></div>
+      </dl>
+      <p id="summary-note" class="fineprint"></p>
+      <div class="actions">
+        <button id="btn-another" type="button">Another surah</button>
+        <button id="btn-close" class="primary" type="button">Close</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="../shared/arabic.js"></script>
+  <script src="../shared/quran-text.js"></script>
+  <script src="../shared/config.js"></script>
+  <script src="../shared/scheduler.js"></script>
+  <script src="../shared/store.js"></script>
+  <script src="../shared/quran-store.js"></script>
+  <script src="../shared/tracker.js"></script>
+  <script src="../shared/vad.js"></script>
+  <script src="../shared/stream-commit.js"></script>
+  <script src="../asr/asr-engine.js"></script>
+  <script src="sounds.js"></script>
+  <script src="session.js"></script>
+</body>
+</html>

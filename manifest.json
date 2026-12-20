@@ -1,23 +1,44 @@
 {
   "manifest_version": 3,
-  "name": "Prayer Time Reminder",
-  "version": "1.1",
-  "description": "Accurate daily prayer reminders based on your location.",
+  "name": "Bayan",
+  "version": "2.0.0",
+  "description": "Prayer time reminders for your location, and Quran revision with on-device recitation checking.",
+  "minimum_chrome_version": "116",
   "permissions": [
     "alarms",
     "notifications",
     "geolocation",
-    "storage"
+    "storage",
+    "offscreen",
+    "idle",
+    "unlimitedStorage"
   ],
   "host_permissions": [
     "https://api.aladhan.com/*"
+  ],
+  "optional_host_permissions": [
+    "http://127.0.0.1/*",
+    "http://localhost/*"
   ],
   "background": {
     "service_worker": "background.js"
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "View Prayer Times"
+    "default_title": "Bayan"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "cross_origin_embedder_policy": {
+    "value": "require-corp"
+  },
+  "cross_origin_opener_policy": {
+    "value": "same-origin"
   },
   "icons": {
     "128": "icons/icon128.png"

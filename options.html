@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Bayan — Settings</title>
+  <link rel="stylesheet" href="bayan/assets/bayan-fonts.css" />
+  <link rel="stylesheet" href="options.css" />
+  <link rel="stylesheet" href="bayan/options/bayan-options.css" />
+</head>
+<body>
+  <main class="page">
+    <header class="page-header">
+      <h1><span class="bayan-mark" lang="ar">بيان</span> Bayan settings</h1>
+    </header>
+
+    <section class="card" id="prayer-settings">
+      <h2>Prayer times</h2>
+      <p class="muted">
+        Prayer reminders work automatically from your location. Open the toolbar popup to view today's
+        times or refresh them after travelling.
+      </p>
+    </section>
+
+    <!-- ============================== Quran revision ============================== -->
+    <section class="card" id="bayan-settings">
+      <div class="section-title">
+        <h2>Quran revision</h2>
+        <label class="switch">
+          <input type="checkbox" id="bayan-enabled" />
+          <span>Enabled</span>
+        </label>
+      </div>
+      <p class="muted">
+        At random moments during your day Bayan asks whether you want to revise. It then shows the
+        name and first verse of a surah; recite the rest aloud. Speech recognition runs on your device.
+      </p>
+      <p id="bayan-mic-status" class="status-line"></p>
+      <p id="bayan-next" class="status-line"></p>
+      <div class="row">
+        <button type="button" id="bayan-practice-now" class="primary">Practice now</button>
+      </div>
+
+      <h3>Schedule</h3>
+      <div class="grid">
+        <label>Active from <input type="time" id="bayan-window-start" /></label>
+        <label>until <input type="time" id="bayan-window-end" /></label>
+        <label>Prompt every <input type="number" id="bayan-min" min="1" max="1440" /> to
+          <input type="number" id="bayan-max" min="1" max="1440" /> minutes</label>
+        <label>Prompt as
+          <select id="bayan-prompt-style">
+            <option value="window">small window</option>
+            <option value="notification">system notification</option>
+          </select>
+        </label>
+      </div>
+      <p class="hint">Prompts only appear while you are actively using the browser (not idle, not fullscreen).</p>
+
+      <h3>Recitation</h3>
+      <div class="grid">
+        <label>Attempts per word <input type="number" id="bayan-attempts" min="1" max="9" /></label>
+        <label>Matching
+          <select id="bayan-strictness">
+            <option value="strict">strict — exact word</option>
+            <option value="balanced">balanced — tolerate one ASR letter slip</option>
+            <option value="lenient">lenient — noisy microphone</option>
+          </select>
+        </label>
+        <label class="inline"><input type="checkbox" id="bayan-sound" /> Error sound</label>
+        <label>Volume <input type="range" id="bayan-volume" min="0" max="1" step="0.05" />
+          <button type="button" id="bayan-test-sound" class="small">Test</button></label>
+        <label class="inline"><input type="checkbox" id="bayan-transcript" /> Show live transcript &amp; latency (debug)</label>
+      </div>
+
+      <h3>Speech recognition</h3>
+      <div class="grid">
+        <label>Engine
+          <select id="bayan-backend">
+            <option value="browser">in the browser (offline, default)</option>
+            <option value="server">local faster-whisper server</option>
+          </select>
+        </label>
+        <label id="bayan-model-row">Model <select id="bayan-model"></select></label>
+        <label id="bayan-device-row">Compute
+          <select id="bayan-device">
+            <option value="auto">auto — GPU encoder + CPU decoder, falls back to CPU</option>
+            <option value="webgpu">GPU only (WebGPU; fastest if your GPU handles it)</option>
+            <option value="wasm">CPU only (WASM)</option>
+          </select>
+        </label>
+        <label id="bayan-server-row" hidden>Server URL <input type="url" id="bayan-server-url" /></label>
+      </div>
+      <div class="row">
+        <button type="button" id="bayan-download">Download &amp; test model</button>
+        <span id="bayan-model-status" class="status-line"></span>
+      </div>
+      <div class="progress"><span id="bayan-model-progress"></span></div>
+      <p id="bayan-device-health" class="hint"></p>
+
+      <h3>Surahs in rotation</h3>
+      <div class="row">
+        <button type="button" class="small" data-preset="93-114">Ad-Duha → An-Nas</button>
+        <button type="button" class="small" data-preset="78-114">Juz' Amma (78–114)</button>
+        <button type="button" class="small" data-preset="1-114">All</button>
+        <button type="button" class="small" data-preset="none">None</button>
+        <span id="bayan-chapter-status" class="status-line"></span>
+      </div>
+      <div id="bayan-chapters" class="chapters"></div>
+      <p class="hint">Juz' Amma and Al-Fatihah are bundled. Other surahs are downloaded once from alquran.cloud when you tick them.</p>
+
+      <h3>Progress</h3>
+      <div class="table-wrap">
+        <table id="bayan-stats">
+          <thead>
+            <tr><th>Surah</th><th>Sessions</th><th>Completed</th><th>Mistakes / 100 words</th><th>Revealed</th><th>Last practised</th><th>Pick chance</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <h3>Latency</h3>
+      <p id="bayan-latency" class="status-line"></p>
+
+      <h3>Data</h3>
+      <div class="row">
+        <button type="button" id="bayan-export">Export JSON</button>
+        <label class="button-like">Import JSON <input type="file" id="bayan-import" accept="application/json,.json" hidden /></label>
+        <button type="button" id="bayan-reset" class="danger">Reset statistics</button>
+        <span id="bayan-data-status" class="status-line"></span>
+      </div>
+    </section>
+  </main>
+
+  <script src="bayan/shared/arabic.js"></script>
+  <script src="bayan/shared/quran-text.js"></script>
+  <script src="bayan/shared/config.js"></script>
+  <script src="bayan/shared/scheduler.js"></script>
+  <script src="bayan/shared/store.js"></script>
+  <script src="bayan/shared/quran-store.js"></script>
+  <script src="bayan/session/sounds.js"></script>
+  <script src="bayan/options/bayan-options.js"></script>
+</body>
+</html>

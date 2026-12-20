@@ -16,7 +16,7 @@ function toApiDate(date) {
 
 async function requestPrayerTimesForDate(latitude, longitude, date) {
   const response = await fetch(
-    `https://api.aladhan.com/v1/timings/${toApiDate(date)}?latitude=${latitude}&longitude=${longitude}&method=2`
+    `https://api.aladhan.com/v1/timings?latitude=${latitude}&longitude=${longitude}&method=18&school=0`
   );
   if (!response.ok) {
     throw new Error(`Prayer time request failed with status ${response.status}`);

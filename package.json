@@ -1,0 +1,18 @@
+{
+  "name": "bayan",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Bayan: a Chromium (MV3) browser extension for prayer reminders and Quran revision.",
+  "license": "MIT",
+  "scripts": {
+    "setup": "npm run vendor && npm run quran",
+    "vendor": "node scripts/vendor-transformers.mjs",
+    "quran": "node scripts/build-quran.mjs",
+    "fetch-model": "node scripts/fetch-model.mjs",
+    "eval": "node scripts/eval-asr.mjs",
+    "test": "node --test tests/"
+  },
+  "devDependencies": {
+    "@huggingface/transformers": "3.8.1"
+  }
+}

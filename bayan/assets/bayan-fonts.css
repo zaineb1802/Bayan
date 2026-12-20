@@ -1,0 +1,8 @@
+/* Amiri Quran (SIL Open Font License 1.1, see AMIRI-OFL.txt) — Arabic subset, bundled for offline use. */
+@font-face {
+  font-family: 'Amiri Quran';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('amiri-quran-arabic.woff2') format('woff2');
+}

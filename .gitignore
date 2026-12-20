@@ -1,0 +1,22 @@
+# Dependencies (only needed for scripts and tests)
+node_modules/
+
+# Optional offline model copy (npm run fetch-model), ~76-135 MB
+bayan/models/
+
+# Packaged builds
+*.zip
+*.crx
+*.pem
+
+# Python (optional local server)
+__pycache__/
+*.pyc
+.venv/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

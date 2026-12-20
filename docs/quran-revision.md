@@ -155,8 +155,9 @@ bayan/
   document.
 - **Window instead of an injected overlay**: see Architecture. A system-notification prompt is
   available under **Prompt as**.
-- **No speech for 20 s** ends the session once the model is ready. A session with no recited words
-  is not counted, and the next prompt is rescheduled.
+- **No time limit while reciting.** Once started, a session waits as long as you need to recall the
+  next word, and ends only when you finish the surah, click **End** or close the window. A session
+  with no recited words is not counted, and the next prompt is rescheduled.
 - **Bundled text.** Al-Fatihah and all of Juz' Amma (78–114) ship with the extension, so the default
   rotation (93–114) works offline.
 

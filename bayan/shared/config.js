@@ -84,7 +84,6 @@
 
   const SESSION = {
     givenVerses: 1, // first verse is shown, the rest is recited
-    noSpeechTimeoutMs: 20000,
     promptTimeoutMs: 120000,
     snoozeMinutes: [10, 20],
     inactiveRetryMinutes: 5,

@@ -21,13 +21,11 @@
     inPageEngine: null,
     modelReady: false,
     listening: false,
-    lastActivity: Date.now(),
     startedAt: 0,
     finished: false,
     freshIds: new Set(),
     optimistic: 0, // words of the current utterance accepted from tentative results, not yet committed
-    latency: [],
-    timer: null
+    latency: []
   };
 
   const sw = (type, payload = {}) => chrome.runtime.sendMessage({ target: TARGET.worker, type, id: sessionId, ...payload });
@@ -93,7 +91,6 @@
     render();
 
     state.startedAt = Date.now();
-    state.lastActivity = Date.now();
     setStatus('starting', 'Starting microphone…');
     chrome.runtime.onMessage.addListener(onRuntimeMessage);
     const result = await sw('bayan:listen', { epoch: state.epoch }).catch((error) => ({ ok: false, message: error.message }));
@@ -103,7 +100,6 @@
     } else {
       state.listening = true;
     }
-    state.timer = setInterval(checkInactivity, 1000);
   }
 
   /** Fallback: run capture + ASR in this (visible) window, which can also show the mic prompt. */
@@ -141,7 +137,6 @@
         onStatus(msg);
         break;
       case 'vad':
-        state.lastActivity = Date.now();
         if (state.modelReady) setStatus(msg.speaking ? 'speaking' : 'listening', msg.speaking ? 'Hearing you…' : 'Listening…');
         break;
       case 'level': {
@@ -150,7 +145,6 @@
         break;
       }
       case 'words':
-        state.lastActivity = Date.now();
         if (msg.epoch === state.epoch) onWords(msg);
         break;
       default:
@@ -170,7 +164,6 @@
     } else if (msg.state === 'ready') {
       state.modelReady = true;
       state.device = msg.device;
-      state.lastActivity = Date.now();
       notice('');
       setStatus('listening', 'Listening…');
     } else if (msg.state === 'listening' && state.modelReady) {
@@ -315,14 +308,6 @@
       .catch(() => {});
   }
 
-  function checkInactivity() {
-    if (state.finished || !state.listening || !state.modelReady) return;
-    if (Date.now() - state.lastActivity > SESSION.noSpeechTimeoutMs) {
-      notice('No recitation heard for 20 seconds — I will ask again later.');
-      finish('timeout');
-    }
-  }
-
   // ------------------------------------------------------------------ rendering
 
   function render() {
@@ -381,7 +366,6 @@
     if (state.finished || !state.tracker || state.tracker.done) return;
     state.freshIds.clear();
     for (const event of state.tracker.revealCurrent()) handleTrackerEvent(event);
-    state.lastActivity = Date.now();
     render();
     state.epoch += 1;
     state.optimistic = 0;
@@ -393,7 +377,6 @@
   async function finish(reason) {
     if (state.finished) return;
     state.finished = true;
-    clearInterval(state.timer);
     chrome.runtime.onMessage.removeListener(onRuntimeMessage);
     if (state.inPageEngine) await state.inPageEngine.dispose().catch(() => {});
     else chrome.runtime.sendMessage({ target: TARGET.offscreen, type: 'bayan:stop' }).catch(() => {});
@@ -403,10 +386,6 @@
     await Store.addLatencySamples(state.latency).catch(() => {});
     await sw('bayan:finish', { summary }).catch(() => {});
 
-    if (reason === 'timeout' && summary.wordsReached === 0) {
-      setTimeout(() => window.close(), 2500);
-      return;
-    }
     showSummary(summary);
   }
 

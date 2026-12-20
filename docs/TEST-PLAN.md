@@ -88,13 +88,13 @@ Also check:
 - **End** (or `Esc`): ends early. The summary says *Session ended*, and partial progress is stored.
 - Close the window with the X mid-surah. Progress so far still lands in the stats (from the saved snapshot).
 
-## 7. Cold start and the 20-second no-speech rule
+## 7. Cold start and pauses
 
 1. Restart Edge (the model is now in cache). Start a session immediately.
    - *"Loading model…"* is visible briefly, then *"Listening…"*. Speech said during loading is buffered and processed once the model is ready.
-2. Start a session and stay silent.
-   - After 20 s of *Listening…*: *"No recitation heard for 20 seconds — I will ask again later."* The window closes, the session is not counted (no words), and a new prompt is scheduled.
-3. During the very first download (fresh profile) the 20-second timer does **not** run until the model is ready.
+2. Start a session and stay silent for a few minutes, as if trying to remember the next word.
+   - The window stays open on *Listening…* and never ends by itself. Then recite the next word: it is recognised as usual.
+3. Click **End** without having recited anything: the session is not counted (no words), and a new prompt is scheduled.
 
 ## 8. Persistence, export and import
 

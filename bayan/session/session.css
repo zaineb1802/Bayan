@@ -340,6 +340,43 @@ button:disabled {
   unicode-bidi: isolate;
 }
 
+/* Writing mode */
+.type-area {
+  margin: 6px 0 2px;
+}
+
+.type-area .fineprint {
+  margin-top: 4px;
+}
+
+#type-input {
+  width: 100%;
+  font-family: var(--quran);
+  font-size: 1.5rem;
+  line-height: 1.6;
+  padding: 6px 12px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  text-align: right;
+}
+
+#type-input:focus {
+  outline: none;
+  border-color: var(--teal);
+}
+
+#type-input.wrong {
+  border-color: var(--bad);
+  color: var(--bad);
+  animation: shake 360ms ease;
+}
+
+#status[data-state="writing"] .meter {
+  display: none;
+}
+
 .session-footer {
   display: flex;
   justify-content: space-between;

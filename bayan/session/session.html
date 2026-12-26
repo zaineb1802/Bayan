@@ -16,6 +16,7 @@
       <p class="prompt-text">Time for a short revision. Recite a surah from memory now?</p>
       <div class="actions vertical">
         <button id="btn-start" class="primary" type="button">Start</button>
+        <button id="btn-write" type="button" title="Type the words instead of reciting them">Write instead</button>
         <button id="btn-later" type="button">Later</button>
         <button id="btn-skip" class="quiet" type="button">Not today</button>
       </div>
@@ -41,6 +42,12 @@
       <p id="notice" class="notice" hidden></p>
       <p id="transcript" class="transcript" dir="rtl" lang="ar" hidden></p>
 
+      <div id="type-area" class="type-area" hidden>
+        <input id="type-input" type="text" dir="rtl" lang="ar" autocomplete="off" autocorrect="off"
+          autocapitalize="off" spellcheck="false" aria-label="Type the next word" placeholder="اكتب الكلمة التالية" />
+        <p class="fineprint">Type each word, then press Space. Diacritics are optional.</p>
+      </div>
+
       <footer class="session-footer">
         <div class="counters">
           <span><b id="count-words">0</b> words</span>
@@ -61,7 +68,7 @@
       </header>
       <h2 id="summary-surah" lang="ar" dir="rtl"></h2>
       <dl class="summary-grid">
-        <div><dt>Words recited</dt><dd id="sum-words"></dd></div>
+        <div><dt id="sum-words-label">Words recited</dt><dd id="sum-words"></dd></div>
         <div><dt>Mistakes</dt><dd id="sum-mistakes"></dd></div>
         <div><dt>Revealed</dt><dd id="sum-revealed"></dd></div>
         <div><dt>Time</dt><dd id="sum-time"></dd></div>

@@ -147,6 +147,30 @@ bayan/
 └── server/                 optional faster-whisper server
 ```
 
+## Writing mode
+
+For when you can't recite aloud. **Write instead** on the prompt, or **Practice, can't recite** in the
+popup, opens the same session with a text box instead of the microphone.
+
+- **When a word is checked.** Only when you finish it with Space or Enter, never while typing. Text
+  pasted or entered from an on-screen keyboard is checked word by word in the same way.
+- **Feedback.** A wrong word buzzes, shakes the box and stays selected, so the next keystroke replaces
+  it. After the configured number of attempts the word is revealed. Hint and End work as in reciting.
+- **Matching typed Arabic.** Typed words go through the same normalisation as speech: harakat and
+  tatweel are removed, and hamza forms, ة/ه and ى/ي are folded. They are compared with the Tanzil
+  *simple-clean* edition, which uses modern standard spelling, not the Uthmani script. Uthmani words
+  that the simple edition splits (يَٰٓأَيُّهَا = يا أيها) can be typed as one word or two. The unit tests
+  type seven surahs, including Al-Fatihah, on a standard keyboard and accept them in *strict* mode.
+- **Stricter than speech.** The allowances for speech-recognition errors are switched off: a skipped
+  short word (such as `من`) or a retyped earlier word counts as a mistake. Isti'adha and basmala typed
+  at the very start are still ignored.
+- **No model.** Choosing Write instead closes the offscreen document that was warming up the
+  speech model. The popup button never starts it.
+- **Statistics.** Written sessions count towards the same per-surah statistics and pick chances, and
+  each history entry records `mode: "write"` or `"recite"`.
+- **Notification prompts.** System notifications allow only two buttons (Start, Later), so writing is
+  offered in the prompt window and the popup, not in the notification.
+
 ## Design notes
 
 - **Microphone permission.** Chromium has no `microphone` extension permission, so it cannot be

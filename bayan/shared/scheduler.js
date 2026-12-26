@@ -91,7 +91,8 @@
         totalWords: session.totalWords || 0,
         mistakes: session.mistakes || 0,
         revealed: session.revealed || 0,
-        completed: Boolean(session.completed)
+        completed: Boolean(session.completed),
+        mode: session.mode === 'write' ? 'write' : 'recite'
       }
     ].slice(-20);
     return s;

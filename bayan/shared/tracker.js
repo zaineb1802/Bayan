@@ -17,11 +17,14 @@
   class RecitationTracker {
     /**
      * @param {object} chapter   record from quran-text.js ({ ayahs: [{ n, words: [{ t, m }] }] })
-     * @param {object} options   { attemptsPerWord, strictness, givenVerses }
+     * @param {object} options   { attemptsPerWord, strictness, givenVerses, input }
+     *   input: 'speech' (default) or 'typing'. Typed words are exact, so the allowances for
+     *   speech-recognition errors (repeats ignored, dropped short words forgiven) are switched off.
      */
-    constructor(chapter, { attemptsPerWord = 3, strictness = 'balanced', givenVerses = 1 } = {}) {
+    constructor(chapter, { attemptsPerWord = 3, strictness = 'balanced', givenVerses = 1, input = 'speech' } = {}) {
       this.attemptsPerWord = Math.max(1, attemptsPerWord);
       this.strictness = strictness;
+      this.typing = input === 'typing';
       this.units = [];
       this.verseStart = [];
       for (const ayah of chapter.ayahs) {
@@ -144,13 +147,14 @@
         }
         // 5. Reciter went back to repeat earlier words, or opened with isti'adha/basmala (only before
         //    the first recited word: "من" and "الله" are ordinary Quran words later on).
-        if (this.isRepeat(word) || (this.pos === this.startPos && this.partPos === 0 && PREAMBLE.has(word))) {
+        const atStart = this.pos === this.startPos && this.partPos === 0;
+        if ((!this.typing && this.isRepeat(word)) || (atStart && PREAMBLE.has(word))) {
           outcomes.push('repeat');
           i += 1;
           continue;
         }
         // 6. ASR dropped a very short expected word: forgive it and match the next one.
-        if (this.partPos === 0 && following && unit.parts.join('').length <= FORGIVABLE_SKIP_LENGTH && this.unitMatches(following, word)) {
+        if (!this.typing && this.partPos === 0 && following && unit.parts.join('').length <= FORGIVABLE_SKIP_LENGTH && this.unitMatches(following, word)) {
           this.accept(unit, events, 'forgiven');
           this.accept(following, events);
           outcomes.push('forgiven');

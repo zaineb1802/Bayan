@@ -98,8 +98,9 @@ importScripts(
   /**
    * Starts a session. Without `immediate` the user is first asked whether to practise now
    * (prompt window or notification); the model is warmed up meanwhile to hide cold start.
+   * `mode` is 'recite' (speech) or 'write' (typed answers, no microphone or model needed).
    */
-  async function startSession({ settings, immediate = false, chapter = null }) {
+  async function startSession({ settings, immediate = false, chapter = null, mode = 'recite' }) {
     const existing = await getActive();
     if (existing) {
       if (existing.windowId) await chrome.windows.update(existing.windowId, { focused: true }).catch(() => {});
@@ -111,10 +112,11 @@ importScripts(
       id: crypto.randomUUID(),
       chapter: picked,
       state: immediate ? 'active' : 'prompt',
+      mode: mode === 'write' ? 'write' : 'recite',
       createdAt: Date.now(),
       windowId: null
     });
-    warmup().catch((error) => console.warn('[Bayan] warm-up failed', error));
+    if (session.mode === 'recite') warmup().catch((error) => console.warn('[Bayan] warm-up failed', error));
     if (!immediate) await chrome.alarms.create(PROMPT_TIMEOUT_ALARM, { when: Date.now() + SESSION.promptTimeoutMs });
 
     if (!immediate && s.promptStyle === 'notification') {
@@ -235,9 +237,12 @@ importScripts(
       case 'bayan:accept': {
         const session = await getActive();
         if (!session || session.id !== msg.id) return { ok: false, message: 'This session has expired.' };
-        await setActive({ ...session, state: 'active' });
+        const mode = msg.mode === 'write' ? 'write' : 'recite';
+        await setActive({ ...session, state: 'active', mode });
         await chrome.alarms.clear(PROMPT_TIMEOUT_ALARM);
-        return { ok: true };
+        // Writing needs no speech model: free the one that was warming up during the prompt.
+        if (mode === 'write') await closeOffscreen();
+        return { ok: true, mode };
       }
       case 'bayan:listen': {
         const settings = await Store.getEngineSettings();
@@ -263,7 +268,7 @@ importScripts(
         if (msg.force || !(await getActive())) await closeOffscreen();
         return { ok: true };
       case 'bayan:practice-now':
-        await startSession({ immediate: true, chapter: msg.chapter || null });
+        await startSession({ immediate: true, chapter: msg.chapter || null, mode: msg.mode });
         return { ok: true };
       case 'bayan:warmup':
         await warmup();

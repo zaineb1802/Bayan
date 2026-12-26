@@ -18,6 +18,11 @@
   cursor: pointer;
 }
 
+.bayan-popup button.secondary {
+  background: #fff;
+  color: #008080;
+}
+
 .bayan-popup button.link {
   border: none;
   background: none;

@@ -48,7 +48,7 @@ you should see. Times assume a laptop microphone in a quiet room.
 ## 4. Random prompt (scheduled trigger)
 
 1. Keep using Edge normally (a focused, non-fullscreen window). Wait for the trigger.
-   - A small **Bayan** window opens near the top-right: *"Time for a short revision…"* with **Start / Later / Not today**. The surah name is **not** shown yet.
+   - A small **Bayan** window opens near the top-right: *"Time for a short revision…"* with **Start / Write instead / Later / Not today**. The surah name is **not** shown yet.
 2. Click **Later**. The window closes, and the options page shows a next prompt 10–20 minutes later.
 3. Idle check: set frequency back to 1–2 minutes, then switch to another app (Edge unfocused) until the time passes.
    - No window appears. When you come back, the prompt appears within about 5 minutes (retry interval).
@@ -124,3 +124,20 @@ If your GPU produces bad results, the first session shows *"GPU speech recogniti
 2. Settings → **Engine: local faster-whisper server**. Edge asks for permission to access `127.0.0.1` and `localhost`. Allow it.
 3. **Download & test model** reports *"Ready on local server."* Repeat test 6 and compare latency.
 4. Stop the server and start a session. The status shows *"Server unreachable"* with the URL.
+
+## 12. Writing mode (can't recite)
+
+Use a Windows Arabic keyboard layout (Settings → Time & language → Language & region), switched with Alt + Shift.
+
+1. From the prompt: when it appears, click **Write instead**.
+   - The session opens with a text box in focus and *"Type the next word"*; there is no microphone meter.
+   - `edge://extensions` → service worker console: `chrome.runtime.getContexts({contextTypes:['OFFSCREEN_DOCUMENT']})` returns `[]` (the model is not loaded).
+2. Type the next word without pressing Space: nothing is judged yet. Press Space: the word appears in the mushaf.
+3. Type a wrong word and press Space: buzz, the box turns red and shakes, the word stays selected. Typing replaces it.
+   After 3 wrong attempts the correct word is revealed (orange) and the box is cleared.
+4. Type with and without diacritics, with أ or ا, ة or ه, ى or ي: all are accepted.
+   On Al-Kafirun or Al-Infitar, type يا أيها as two words, then on another run as ياأيها: both are accepted.
+5. Switch to the English keyboard and type a word: a notice asks you to switch to Arabic; no mistake is counted.
+6. **Hint** reveals the next word and keeps the cursor in the box. **End** shows the summary with *Words written*.
+7. From the popup: **Practice, can't recite** (between *Practice Quran recitation* and *Settings*) opens a writing session immediately, even when Quran revision is not enabled and no microphone was granted.
+8. Settings → **Progress** counts the written session like a recited one.

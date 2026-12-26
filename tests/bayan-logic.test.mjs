@@ -176,3 +176,53 @@ test('scheduler: weights favour error-prone and unseen chapters', () => {
   assert.equal(stat.attempts, 1);
   assert.equal(stat.history.length, 1);
 });
+
+// Typed exactly as on a standard Arabic keyboard (modern spelling, hamzas as usually typed,
+// no diacritics), from verse 2 onward.
+const TYPED = {
+  1: 'الحمد لله رب العالمين الرحمن الرحيم مالك يوم الدين إياك نعبد وإياك نستعين اهدنا الصراط المستقيم صراط الذين أنعمت عليهم غير المغضوب عليهم ولا الضالين',
+  93: 'والليل إذا سجى ما ودعك ربك وما قلى وللآخرة خير لك من الأولى ولسوف يعطيك ربك فترضى ألم يجدك يتيما فآوى ووجدك ضالا فهدى ووجدك عائلا فأغنى فأما اليتيم فلا تقهر وأما السائل فلا تنهر وأما بنعمة ربك فحدث',
+  103: 'إن الإنسان لفي خسر إلا الذين آمنوا وعملوا الصالحات وتواصوا بالحق وتواصوا بالصبر',
+  108: 'فصل لربك وانحر إن شانئك هو الأبتر',
+  109: 'لا أعبد ما تعبدون ولا أنتم عابدون ما أعبد ولا أنا عابد ما عبدتم ولا أنتم عابدون ما أعبد لكم دينكم ولي دين',
+  111: 'ما أغنى عنه ماله وما كسب سيصلى نارا ذات لهب وامرأته حمالة الحطب في جيدها حبل من مسد',
+  114: 'ملك الناس إله الناس من شر الوسواس الخناس الذي يوسوس في صدور الناس من الجنة والناس'
+};
+
+function typeWords(tracker, text) {
+  const mistakes = [];
+  for (const raw of text.split(/\s+/)) {
+    const { events } = tracker.feed([Arabic.normalizeWord(raw)]);
+    for (const e of events) if (e.type === 'mistake') mistakes.push(raw);
+  }
+  return mistakes;
+}
+
+test('typing: standard-keyboard spelling matches the Uthmani text, even in strict mode', () => {
+  for (const [number, text] of Object.entries(TYPED)) {
+    const t = new RecitationTracker(bundled.chapters[number], { input: 'typing', strictness: 'strict' });
+    assert.deepEqual(typeWords(t, text), [], `surah ${number}`);
+    assert.ok(t.done, `surah ${number} completed`);
+  }
+});
+
+test('typing: diacritics, tatweel and multi-part words typed joined or apart', () => {
+  const apart = new RecitationTracker(bundled.chapters[82], { input: 'typing' });
+  const ayah6 = 'يا أيها الإنسان ما غرك بربك الكريم';
+  // Verse 1 is given; verses 2-5 lead up to the multi-part word in verse 6.
+  const before = 'وإذا الكواكب انتثرت وإذا البحار فجرت وإذا القبور بعثرت علمت نفس ما قدمت وأخرت';
+  assert.deepEqual(typeWords(apart, `${before} ${ayah6}`), []);
+  const joined = new RecitationTracker(bundled.chapters[82], { input: 'typing' });
+  assert.deepEqual(typeWords(joined, `${before} ياأيها الإنسان`), []);
+  const vowelled = new RecitationTracker(bundled.chapters[112], { input: 'typing' });
+  assert.deepEqual(typeWords(vowelled, 'اللَّهُ الصَّـــمَدُ'), []);
+});
+
+test('typing: skipped short words and retyped earlier words are mistakes', () => {
+  const skip = new RecitationTracker(bundled.chapters[114], { input: 'typing' });
+  assert.deepEqual(typeWords(skip, 'ملك الناس إله الناس شر'), ['شر']); // skipped "من"
+  const spoken = new RecitationTracker(bundled.chapters[114]);
+  assert.deepEqual(typeWords(spoken, 'ملك الناس إله الناس شر'), []); // speech forgives it
+  const repeat = new RecitationTracker(bundled.chapters[112], { input: 'typing' });
+  assert.deepEqual(typeWords(repeat, 'الله الله'), ['الله']);
+});

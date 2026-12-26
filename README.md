@@ -9,7 +9,7 @@ Google Chrome and other Chromium browsers (Manifest V3).
   have memorised. It shows the surah's name and first verse, and you recite the rest aloud. Your words
   appear as you say them. A wrong word triggers a short buzz without showing the answer, and the word
   is revealed after three failed attempts. Speech recognition runs on your computer: no audio leaves
-  your browser.
+  your browser. When you can't recite aloud, you can type the surah instead.
 
 ## Install
 
@@ -39,6 +39,12 @@ Prompts appear every 45–120 minutes by default, and only while you are activel
 **Practice Quran recitation** in the popup to start a session right away. Surahs you recite well come
 up less often, and those with mistakes come up more often. Your progress, settings and a JSON
 export/import are under **Settings**.
+
+**Can't recite aloud?** Choose **Write instead** when the prompt appears, or **Practice, can't recite**
+in the popup, and type the surah word by word. Each word is checked when you press Space, with the
+same buzz, attempts and reveal as reciting. Type with a normal Arabic keyboard: diacritics are
+optional, and everyday spelling is accepted (`مالك` for مَٰلِكِ, `الصلاة` for ٱلصَّلَوٰةَ, `يا أيها` or `ياأيها`
+for يَٰٓأَيُّهَا). Writing needs no microphone and no speech model.
 
 | Setting | Default |
 |---|---|

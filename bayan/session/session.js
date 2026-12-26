@@ -1,9 +1,10 @@
 // Bayan — session window controller: prompt -> recitation (karaoke view) -> summary.
+// A session is either recited (speech recognition) or written (typed word by word).
 (function () {
   'use strict';
 
   const { TARGET, SESSION, KEYS } = Bayan.Config;
-  const { Store, QuranStore, RecitationTracker, Sounds, AsrEngine } = Bayan;
+  const { Store, QuranStore, RecitationTracker, Sounds, AsrEngine, Arabic } = Bayan;
 
   const params = new URLSearchParams(location.search);
   const sessionId = params.get('id');
@@ -13,6 +14,7 @@
 
   const state = {
     session: null,
+    mode: 'recite', // 'recite' | 'write'
     settings: null,
     chapter: null,
     tracker: null,
@@ -51,12 +53,15 @@
   function showPrompt() {
     show('prompt-view');
     $('btn-start').focus();
-    $('btn-start').onclick = async () => {
+    const accept = async (mode) => {
       state.sounds.unlock();
-      const result = await sw('bayan:accept');
+      const result = await sw('bayan:accept', { mode });
       if (!result || !result.ok) return expire(result?.message);
+      state.mode = mode;
       beginSession();
     };
+    $('btn-start').onclick = () => accept('recite');
+    $('btn-write').onclick = () => accept('write');
     $('btn-later').onclick = () => sw('bayan:snooze').finally(() => window.close());
     $('btn-skip').onclick = () => sw('bayan:skip-today').finally(() => window.close());
   }
@@ -83,14 +88,20 @@
     state.tracker = new RecitationTracker(state.chapter, {
       attemptsPerWord: state.settings.attemptsPerWord,
       strictness: state.settings.strictness,
-      givenVerses: SESSION.givenVerses
+      givenVerses: SESSION.givenVerses,
+      input: state.mode === 'write' ? 'typing' : 'speech'
     });
+    const verb = state.mode === 'write' ? 'write' : 'recite';
     $('surah-name').textContent = state.chapter.name;
-    $('surah-meta').textContent = `${state.chapter.number}. ${state.chapter.englishName} · ${state.chapter.ayahs.length} verses · recite from verse 2`;
-    $('transcript').hidden = !state.settings.showTranscript;
+    $('surah-meta').textContent = `${state.chapter.number}. ${state.chapter.englishName} · ${state.chapter.ayahs.length} verses · ${verb} from verse 2`;
+    $('transcript').hidden = state.mode === 'write' || !state.settings.showTranscript;
     render();
 
     state.startedAt = Date.now();
+    if (state.mode === 'write') {
+      startWriting();
+      return;
+    }
     setStatus('starting', 'Starting microphone…');
     chrome.runtime.onMessage.addListener(onRuntimeMessage);
     const result = await sw('bayan:listen', { epoch: state.epoch }).catch((error) => ({ ok: false, message: error.message }));
@@ -308,6 +319,73 @@
       .catch(() => {});
   }
 
+  // ------------------------------------------------------------------ writing mode
+
+  const LATIN = /[A-Za-z]/;
+
+  function startWriting() {
+    const input = $('type-input');
+    $('type-area').hidden = false;
+    setStatus('writing', 'Type the next word');
+    input.addEventListener('keydown', (e) => {
+      if (e.isComposing) return;
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        submitTyped(input.value);
+      }
+    });
+    // Pasted text or on-screen keyboards can insert spaces without a keydown: check every word
+    // that is complete (followed by a space) and keep the unfinished rest in the box.
+    input.addEventListener('input', () => {
+      input.classList.remove('wrong');
+      if (!/\s/.test(input.value)) return;
+      const pieces = input.value.split(/\s+/);
+      const rest = pieces.pop();
+      for (const piece of pieces) {
+        if (!piece) continue;
+        if (!submitTyped(piece)) return; // stopped at a mistake: the wrong word stays in the box
+      }
+      input.value = rest;
+    });
+    input.focus();
+  }
+
+  /**
+   * Checks one typed word against the next expected word. Returns true when it was accepted.
+   * A wrong word stays in the box, selected, so the next keystroke replaces it.
+   */
+  function submitTyped(raw) {
+    const input = $('type-input');
+    const typed = raw.trim();
+    if (!typed || state.finished || state.tracker.done) return false;
+    const word = Arabic.normalizeWord(typed);
+    if (!word) {
+      if (LATIN.test(typed)) notice('Switch your keyboard to Arabic to type the words (Windows: Alt + Shift).');
+      input.select();
+      return false;
+    }
+    notice('');
+    state.freshIds.clear();
+    const result = state.tracker.feed([word]);
+    for (const event of result.events) handleTrackerEvent(event);
+    const revealed = result.events.some((e) => e.type === 'revealed');
+    render();
+
+    if (result.halted && !revealed) {
+      input.value = typed;
+      input.classList.remove('wrong');
+      void input.offsetWidth; // restart the shake animation
+      input.classList.add('wrong');
+      input.select();
+    } else {
+      input.value = '';
+      input.classList.remove('wrong');
+    }
+    if (state.tracker.done) finish('completed');
+    else saveSnapshot();
+    return !result.halted;
+  }
+
   // ------------------------------------------------------------------ rendering
 
   function render() {
@@ -326,6 +404,12 @@
         end.textContent = `﴿${toArabicDigits(unit.verse)}﴾`;
         fragment.append(end, ' ');
       }
+    }
+    if (state.mode === 'write' && !tracker.done && tracker.partPos > 0) {
+      const partial = document.createElement('span');
+      partial.className = 'w correct';
+      partial.textContent = tracker.current.parts.slice(0, tracker.partPos).join(' ');
+      fragment.append(partial, ' ');
     }
     if (!tracker.done && tracker.current) fragment.append(cursorElement(tracker.current));
 
@@ -367,9 +451,15 @@
     state.freshIds.clear();
     for (const event of state.tracker.revealCurrent()) handleTrackerEvent(event);
     render();
-    state.epoch += 1;
-    state.optimistic = 0;
-    resetAsr();
+    if (state.mode === 'write') {
+      $('type-input').value = '';
+      $('type-input').classList.remove('wrong');
+      $('type-input').focus();
+    } else {
+      state.epoch += 1;
+      state.optimistic = 0;
+      resetAsr();
+    }
     if (state.tracker.done) finish('completed');
     else saveSnapshot();
   }
@@ -377,11 +467,15 @@
   async function finish(reason) {
     if (state.finished) return;
     state.finished = true;
-    chrome.runtime.onMessage.removeListener(onRuntimeMessage);
-    if (state.inPageEngine) await state.inPageEngine.dispose().catch(() => {});
-    else chrome.runtime.sendMessage({ target: TARGET.offscreen, type: 'bayan:stop' }).catch(() => {});
+    if (state.mode === 'write') {
+      $('type-input').disabled = true;
+    } else {
+      chrome.runtime.onMessage.removeListener(onRuntimeMessage);
+      if (state.inPageEngine) await state.inPageEngine.dispose().catch(() => {});
+      else chrome.runtime.sendMessage({ target: TARGET.offscreen, type: 'bayan:stop' }).catch(() => {});
+    }
 
-    const summary = { ...state.tracker.summary(), durationMs: Date.now() - state.startedAt, reason };
+    const summary = { ...state.tracker.summary(), durationMs: Date.now() - state.startedAt, reason, mode: state.mode };
     if (summary.completed) state.sounds.success();
     await Store.addLatencySamples(state.latency).catch(() => {});
     await sw('bayan:finish', { summary }).catch(() => {});
@@ -393,6 +487,7 @@
     show('summary-view');
     $('summary-title').textContent = summary.completed ? 'Surah complete' : 'Session ended';
     $('summary-surah').textContent = state.chapter.name;
+    $('sum-words-label').textContent = state.mode === 'write' ? 'Words written' : 'Words recited';
     $('sum-words').textContent = `${summary.wordsReached}/${summary.totalWords}`;
     $('sum-mistakes').textContent = summary.mistakes;
     $('sum-revealed').textContent = summary.revealed;
@@ -412,13 +507,13 @@
     $('btn-end').onclick = () => finish('ended');
     $('btn-close').onclick = () => window.close();
     $('btn-another').onclick = async () => {
-      await sw('bayan:practice-now');
+      await sw('bayan:practice-now', { mode: state.mode });
       window.close();
     };
     document.addEventListener('keydown', (e) => {
       if (!$('prompt-view').hidden && e.key === 'Escape') $('btn-later').click();
       else if (!$('session-view').hidden && e.key === 'Escape') finish('ended');
-      else if (!$('session-view').hidden && (e.key === 'h' || e.key === 'H')) hint();
+      else if (!$('session-view').hidden && (e.key === 'h' || e.key === 'H') && e.target !== $('type-input')) hint();
     });
     // Any click also unlocks audio output (autoplay policy) for the error sound.
     document.addEventListener('pointerdown', () => state.sounds && state.sounds.unlock(), { once: true });
@@ -428,6 +523,7 @@
     wireSessionControls();
     state.session = await sw('bayan:get-session').catch(() => null);
     if (!state.session) return expire();
+    state.mode = state.session.mode === 'write' ? 'write' : 'recite';
     state.settings = await Store.getSettings();
     state.sounds = new Sounds({ enabled: state.settings.errorSound, volume: state.settings.volume });
     if (params.get('mode') === 'prompt' && state.session.state === 'prompt') showPrompt();
